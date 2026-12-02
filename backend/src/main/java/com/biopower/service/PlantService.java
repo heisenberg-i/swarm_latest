@@ -154,6 +154,7 @@ public class PlantService {
                 .enabledSensorTypes(PlantSensorTypes.parse(plant.getEnabledSensorTypes()).stream()
                         .map(SensorType::name).collect(Collectors.toList()))
                 .hmiEnabled(plant.isHmiEnabled())
+                .plcEnabled(plant.isPlcEnabled())
                 .companyId(plant.getCompany() != null ? plant.getCompany().getId() : null)
                 .companyName(plant.getCompany() != null ? plant.getCompany().getName() : null)
                 .createdAt(plant.getCreatedAt())

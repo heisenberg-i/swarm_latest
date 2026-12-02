@@ -42,7 +42,7 @@ export default function DeviceCard({
             </Typography>
             <Typography variant="caption" color="text.secondary" display="block" noWrap>
               {device.plantName || device.plantId || 'Unassigned plant'}
-              {device.deviceKind ? ` · ${String(device.deviceKind).replace(/_/g, ' ')}` : ''}
+              {device.capability ? ` · ${device.capability}` : (device.deviceKind ? ` · ${String(device.deviceKind).replace(/_/g, ' ')}` : '')}
             </Typography>
           </Box>
           <StatusBadge status={status} />

@@ -47,6 +47,9 @@ public class MqttConfig {
     @Value("${mqtt.swarm-topic:swarm/v1/+/+/+/telemetry}")
     private String swarmTopic;
 
+    @Value("${mqtt.plc-read-topic:swarm/v1/+/+/+/plc}")
+    private String plcReadTopic;
+
     @Value("${mqtt.username:}")
     private String username;
 
@@ -81,7 +84,7 @@ public class MqttConfig {
 
     @Bean
     public MessageProducer inbound() {
-        String[] topics = distinctTopics(swarmTopic, legacyTopic);
+        String[] topics = distinctTopics(swarmTopic, legacyTopic, plcReadTopic);
         MqttPahoMessageDrivenChannelAdapter adapter =
                 new MqttPahoMessageDrivenChannelAdapter(clientId + "-inbound", mqttClientFactory(), topics);
         adapter.setCompletionTimeout(5000);

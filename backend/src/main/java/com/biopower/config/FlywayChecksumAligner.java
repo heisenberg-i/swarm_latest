@@ -31,11 +31,17 @@ public class FlywayChecksumAligner {
 
     static final String V1_RESOURCE = "db/migration/V1__swarm_app_schema.sql";
     static final String V2_RESOURCE = "db/migration/V2__seed_app_and_h2_data.sql";
+    static final String V4_RESOURCE = "db/migration/V4__plc_integration.sql";
 
     /** Dump / JAR checksum for V1 that started with {@code # PURPOSE}. */
     static final Set<Integer> LEGACY_V1_CHECKSUMS = Set.of(841724909);
     /** Dump checksum ({@code # PURPOSE}) and post-comment-fix checksum that still seeded a CC admin. */
     static final Set<Integer> LEGACY_V2_CHECKSUMS = Set.of(-301239876, 1381351303);
+    /**
+     * Compose DB applied an earlier {@code V4__plc integration} (checksum 324358153) before
+     * the current V4 file. Do not re-execute V4; V5 aligns leftover columns.
+     */
+    static final Set<Integer> LEGACY_V4_CHECKSUMS = Set.of(324358153);
 
     @Bean
     public FlywayMigrationStrategy flywayMigrationStrategy() {
@@ -51,15 +57,17 @@ public class FlywayChecksumAligner {
     void align(DataSource dataSource) {
         int v1 = checksumClasspathResource(V1_RESOURCE);
         int v2 = checksumClasspathResource(V2_RESOURCE);
+        int v4 = checksumClasspathResource(V4_RESOURCE);
         try (Connection connection = dataSource.getConnection()) {
             if (!tableExists(connection, "flyway_schema_history")) {
                 return;
             }
             int updatedV1 = updateLegacyChecksum(connection, "1", LEGACY_V1_CHECKSUMS, v1);
             int updatedV2 = updateLegacyChecksum(connection, "2", LEGACY_V2_CHECKSUMS, v2);
-            if (updatedV1 > 0 || updatedV2 > 0) {
-                log.info("Aligned Flyway checksums for already-applied migrations (V1 rows {}, V2 rows {})",
-                        updatedV1, updatedV2);
+            int updatedV4 = updateLegacyChecksum(connection, "4", LEGACY_V4_CHECKSUMS, v4);
+            if (updatedV1 > 0 || updatedV2 > 0 || updatedV4 > 0) {
+                log.info("Aligned Flyway checksums for already-applied migrations (V1 rows {}, V2 rows {}, V4 rows {})",
+                        updatedV1, updatedV2, updatedV4);
             }
         } catch (SQLException ex) {
             throw new IllegalStateException("Unable to align Flyway checksums", ex);

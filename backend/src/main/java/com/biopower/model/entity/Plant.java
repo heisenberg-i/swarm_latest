@@ -61,6 +61,11 @@ public class Plant {
     @Column(name = "hmi_enabled", nullable = false)
     private boolean hmiEnabled = false;
 
+    /** PLC management in the Swarm app is visible only when Super Admin enables this. */
+    @Builder.Default
+    @Column(name = "plc_enabled", nullable = false)
+    private boolean plcEnabled = false;
+
     @OneToMany(mappedBy = "plant", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
     private List<SensorNode> sensorNodes = new ArrayList<>();

@@ -105,6 +105,7 @@ Rebuild/restart of `swarm-backend` restarts NOVA in the same JVM. Recreating onl
 |---------|------------------|--------------|
 | V1 | `841724909` | `-729282543` |
 | V2 | `-301239876`, `1381351303` | `2127360042` |
+| V4 | `324358153` (earlier PLC file already applied on Compose) | current `V4__plc_integration.sql`; schema catch-up is `V5__plc_schema_align.sql` |
 
 Applied migrations are not re-executed. Existing users and passwords are unchanged. Do not run a blanket `flyway repair`.
 

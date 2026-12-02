@@ -84,6 +84,7 @@ public class FieldDeviceQueryService {
                 .chipId(device.getChipId())
                 .deviceName(device.getDeviceName())
                 .deviceKind(device.getDeviceKind())
+                .capability(com.biopower.model.enums.DeviceCapability.of(device.getDeviceKind()))
                 .lifecycle(device.getLifecycle())
                 .status(status)
                 .provisioningStatus(DeviceStatuses.provisioningStatus(device))

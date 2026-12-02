@@ -52,6 +52,12 @@ export default function IotStatus() {
                 <CopyableId label="Broker URL" value={status.brokerUrl} />
                 <CopyableId label="SWARM v1 topic" value={status.swarmTopicPattern} />
                 <CopyableId label="Legacy topic" value={status.legacyTopicPattern} />
+                {status.plcReadTopicPattern && (
+                  <CopyableId label="PLC read topic (placeholder)" value={status.plcReadTopicPattern} />
+                )}
+                {status.plcWriteTopicTemplate && (
+                  <CopyableId label="PLC write topic template (placeholder)" value={status.plcWriteTopicTemplate} />
+                )}
                 <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
                   Protocol {status.protocolVersion}. Messages received {status.messagesReceived}. Failures {status.failures}.
                 </Typography>

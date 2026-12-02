@@ -6,6 +6,8 @@ import com.biopower.model.entity.Device;
 import com.biopower.model.enums.DeviceKind;
 import com.biopower.model.enums.DeviceLifecycle;
 import com.biopower.repository.DeviceRepository;
+import com.biopower.service.DevicePayloadConfigService;
+import com.biopower.service.PlcIngestService;
 import com.biopower.service.TelemetryIngestService;
 import com.biopower.telemetry.IngestEnvelope;
 import com.biopower.telemetry.IngestResult;
@@ -30,6 +32,8 @@ class MqttTelemetryHandlerTest {
 
     @Mock TelemetryIngestService telemetryIngestService;
     @Mock DeviceRepository deviceRepository;
+    @Mock PlcIngestService plcIngestService;
+    @Mock DevicePayloadConfigService devicePayloadConfigService;
 
     MqttTelemetryHandler handler;
 
@@ -38,7 +42,8 @@ class MqttTelemetryHandlerTest {
     @BeforeEach
     void setUp() {
         SecurityContextHolder.clearContext();
-        handler = new MqttTelemetryHandler(telemetryIngestService, deviceRepository, new ObjectMapper());
+        handler = new MqttTelemetryHandler(telemetryIngestService, deviceRepository, new ObjectMapper(),
+                plcIngestService, devicePayloadConfigService);
         org.springframework.test.util.ReflectionTestUtils.setField(handler, "trustBrokerAcls", false);
         device = Device.builder()
                 .id(11L)
@@ -216,5 +221,43 @@ class MqttTelemetryHandlerTest {
         assertTrue(matcher.matches());
         assertEquals("42", matcher.group(2));
         assertEquals("SWARM-HUB-ZZ", matcher.group(3));
+    }
+
+    @Test
+    void plcPayloadOnPlcTopicIsIngestedWithoutTelemetry() {
+        when(deviceRepository.findFirstByDeviceUid("SWARM-HUB-ABCD")).thenReturn(Optional.of(device));
+        String topic = "swarm/v1/" + device.getTenantId() + "/7/SWARM-HUB-ABCD/plc";
+        String payload = """
+                {
+                  "schemaVersion": "1.0",
+                  "deviceId": "SWARM-HUB-ABCD",
+                  "messageId": "plc-1",
+                  "equipment": "motor",
+                  "status": "ON"
+                }
+                """;
+        handler.handle(topic, payload, "SWARM-HUB-ABCD", "swd_secret");
+        verify(plcIngestService).ingest(any());
+        verify(telemetryIngestService, never()).ingest(any());
+    }
+
+    @Test
+    void plcFieldsOnTelemetryTopicDoNotBreakReadings() {
+        when(deviceRepository.findFirstByDeviceUid("SWARM-HUB-ABCD")).thenReturn(Optional.of(device));
+        when(telemetryIngestService.ingest(any())).thenReturn(IngestResult.builder().build());
+        String topic = "swarm/v1/" + device.getTenantId() + "/7/SWARM-HUB-ABCD/telemetry";
+        String payload = """
+                {
+                  "schemaVersion": "1.0",
+                  "deviceId": "SWARM-HUB-ABCD",
+                  "messageId": "m-plc-iot",
+                  "equipment": "motor",
+                  "status": "OFF",
+                  "readings": [{"channelId": 1, "value": 38.5}]
+                }
+                """;
+        handler.handle(topic, payload, "SWARM-HUB-ABCD", "swd_secret");
+        verify(plcIngestService).ingest(any());
+        verify(telemetryIngestService).ingest(any());
     }
 }

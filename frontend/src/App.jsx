@@ -18,6 +18,8 @@ import Maintenance from './pages/Maintenance';
 import Reports from './pages/Reports';
 import Users from './pages/Users';
 import Settings from './pages/Settings';
+import MainControl from './pages/MainControl';
+import PlcManagement from './pages/PlcManagement';
 import Partners from './pages/Partners';
 import Notifications from './pages/Notifications';
 import ChangePassword from './pages/ChangePassword';
@@ -136,6 +138,8 @@ function App() {
           <Route path="reports" element={<Reports />} />
           <Route path="users" element={<ProtectedRoute roles={['SUPER_ADMIN', 'PLANT_ADMIN']}><Users /></ProtectedRoute>} />
           <Route path="partners" element={<ProtectedRoute roles={['SUPER_ADMIN']}><Partners /></ProtectedRoute>} />
+          <Route path="main-control" element={<ProtectedRoute roles={['SUPER_ADMIN']}><MainControl /></ProtectedRoute>} />
+          <Route path="plc" element={<ProtectedRoute roles={['SUPER_ADMIN']}><PlcManagement /></ProtectedRoute>} />
           <Route path="settings" element={<ProtectedRoute roles={['SUPER_ADMIN']}><Settings /></ProtectedRoute>} />
           <Route path="notifications" element={<Notifications />} />
           <Route path="change-password" element={<ChangePassword />} />

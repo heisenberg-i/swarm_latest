@@ -38,6 +38,8 @@ public class HardwareProvisioningResponse {
     private String mqttInternalHost;
     private Integer mqttInternalPort;
     private String mqttTelemetryTopic;
+    private String mqttPlcReadTopic;
+    private String mqttPlcWriteTopic;
     private String mqttLegacyTopic;
     private Integer mqttQos;
     private String mqttAuthUsername;

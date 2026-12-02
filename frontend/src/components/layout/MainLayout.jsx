@@ -4,7 +4,7 @@ import { Badge, IconButton, Typography } from '@mui/material';
 import {
   Dashboard, Factory, Sensors, ShowChart, Notifications as NotifIcon,
   Psychology, Build, Assessment, People, Settings, MenuBook,
-  PrecisionManufacturing, SmartToy, VpnKey,
+  PrecisionManufacturing, SmartToy, VpnKey, Tune, Memory,
 } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
@@ -15,6 +15,7 @@ import AppChrome from './AppChrome';
 const ALL_ITEMS = [
   { text: 'Dashboard', icon: <Dashboard />, path: '/dashboard', roles: ['SUPER_ADMIN', 'PLANT_ADMIN', 'OPERATOR'], section: 'Monitor' },
   { text: 'Plant HMI', icon: <PrecisionManufacturing />, path: '/plant-hmi', roles: ['SUPER_ADMIN', 'PLANT_ADMIN', 'OPERATOR'], requireHmi: true, section: 'Monitor' },
+  { text: 'PLC', icon: <Memory />, path: '/plc', roles: ['SUPER_ADMIN'], requirePlc: true, section: 'Monitor' },
   { text: 'Field Devices', icon: <Sensors />, path: '/sensors', roles: ['SUPER_ADMIN', 'PLANT_ADMIN', 'OPERATOR'], section: 'Monitor' },
   { text: 'Analytics', icon: <ShowChart />, path: '/analytics', roles: ['SUPER_ADMIN', 'PLANT_ADMIN', 'OPERATOR'], section: 'Monitor' },
   { text: 'Alerts', icon: <NotifIcon />, path: '/alerts', roles: ['SUPER_ADMIN', 'PLANT_ADMIN', 'OPERATOR'], section: 'Monitor' },
@@ -25,6 +26,7 @@ const ALL_ITEMS = [
   { text: 'Plants', icon: <Factory />, path: '/plants', roles: ['SUPER_ADMIN', 'PLANT_ADMIN'], section: 'Admin' },
   { text: 'Users', icon: <People />, path: '/users', roles: ['SUPER_ADMIN', 'PLANT_ADMIN'], section: 'Admin' },
   { text: 'emPOWER Partners', icon: <VpnKey />, path: '/partners', roles: ['SUPER_ADMIN'], section: 'Admin' },
+  { text: 'Main Control', icon: <Tune />, path: '/main-control', roles: ['SUPER_ADMIN'], section: 'Admin' },
   { text: 'Settings', icon: <Settings />, path: '/settings', roles: ['SUPER_ADMIN'], section: 'Admin' },
   { text: 'User Manual', icon: <MenuBook />, path: '/help', roles: ['SUPER_ADMIN', 'PLANT_ADMIN', 'OPERATOR'], section: 'Help' },
 ];
@@ -34,12 +36,20 @@ export default function MainLayout() {
   const navigate = useNavigate();
   const [alertCount, setAlertCount] = useState(0);
   const [hmiAllowed, setHmiAllowed] = useState(false);
+  const [plcAllowed, setPlcAllowed] = useState(false);
 
   useEffect(() => {
     if (user?.role === 'CONTROL_CENTER_ADMIN') return undefined;
     plantAPI.getAll()
-      .then(({ data }) => setHmiAllowed((data.data || []).some((p) => p.hmiEnabled)))
-      .catch(() => setHmiAllowed(false));
+      .then(({ data }) => {
+        const plants = data.data || [];
+        setHmiAllowed(plants.some((p) => p.hmiEnabled));
+        setPlcAllowed(plants.some((p) => p.plcEnabled));
+      })
+      .catch(() => {
+        setHmiAllowed(false);
+        setPlcAllowed(false);
+      });
     return undefined;
   }, [user?.id, user?.role]);
 
@@ -56,10 +66,11 @@ export default function MainLayout() {
   const menuItems = useMemo(() => ALL_ITEMS.filter((item) => {
     if (!item.roles.includes(user?.role)) return false;
     if (item.requireHmi && !hmiAllowed) return false;
+    if (item.requirePlc && !plcAllowed) return false;
     return true;
   }).map((item) => (
     item.path === '/alerts' ? { ...item, badge: alertCount || undefined } : item
-  )), [user?.role, hmiAllowed, alertCount]);
+  )), [user?.role, hmiAllowed, plcAllowed, alertCount]);
 
   return (
     <AppChrome

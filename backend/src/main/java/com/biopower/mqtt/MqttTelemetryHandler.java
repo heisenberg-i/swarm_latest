@@ -8,7 +8,12 @@ import com.biopower.model.enums.IngestTransport;
 import com.biopower.model.enums.SensorType;
 import com.biopower.repository.DeviceRepository;
 import com.biopower.security.DevicePrincipal;
+import com.biopower.model.enums.DeviceCapability;
+import com.biopower.model.enums.DeviceKind;
+import com.biopower.service.DevicePayloadConfigService;
+import com.biopower.service.PlcIngestService;
 import com.biopower.service.TelemetryIngestService;
+import com.biopower.util.PlcPayloadFields;
 import com.biopower.telemetry.IngestEnvelope;
 import com.biopower.telemetry.IngestPoint;
 import com.biopower.util.DeviceSecretHasher;
@@ -48,9 +53,18 @@ public class MqttTelemetryHandler {
     public static final Pattern SWARM_V1_TELEMETRY = Pattern.compile(
             "^swarm/v1/([^/]+)/(\\d+)/([^/]+)/telemetry$");
 
+    /**
+     * Same routing segments as telemetry. PLC reports may arrive on the placeholder
+     * {@code .../plc} topic or on the existing telemetry topic when equipment+status are present.
+     */
+    public static final Pattern SWARM_V1_PLC = Pattern.compile(
+            "^swarm/v1/([^/]+)/(\\d+)/([^/]+)/plc$");
+
     private final TelemetryIngestService telemetryIngestService;
     private final DeviceRepository deviceRepository;
     private final ObjectMapper objectMapper;
+    private final PlcIngestService plcIngestService;
+    private final DevicePayloadConfigService devicePayloadConfigService;
 
     /**
      * When true, SWARM as an MQTT subscriber trusts broker identity (publisher username
@@ -70,9 +84,29 @@ public class MqttTelemetryHandler {
             authenticateMqttDevice(topicCtx, root, mqttUsername, mqttPassword);
             assertIdentityAgreement(topicCtx, root);
 
-            if (root.has("readings") && root.get("readings").isArray()) {
+            boolean plcTopic = topic != null && SWARM_V1_PLC.matcher(topic).matches();
+            boolean hasPlcFields = PlcPayloadFields.present(text(root, "equipment"), text(root, "status"));
+            boolean hasPlcArray = root.has("equipment") && (root.get("equipment").isArray()
+                    || (root.get("equipment").isObject() && !root.get("equipment").has("status")));
+            boolean hasPlc = hasPlcFields || hasPlcArray || plcTopic;
+            boolean hasReadingsArray = root.has("readings") && root.get("readings").isArray();
+            boolean hasReadings = hasReadingsArray && !root.get("readings").isEmpty();
+            Device device = authenticatedDevice();
+
+            if (hasPlc) {
+                try {
+                    ingestPlc(topicCtx, root, topic, device);
+                    logMqtt(device, topic, root, true, null);
+                } catch (RuntimeException ex) {
+                    logMqtt(device, topic, root, false, ex.getMessage());
+                    throw ex;
+                }
+            }
+            if (hasReadings) {
                 ingestV1(topicCtx, root, excerpt, topic);
-            } else {
+            } else if (!hasPlc && hasReadingsArray) {
+                throw new BadRequestException("readings array is required");
+            } else if (!hasPlc) {
                 ingestLegacy(topicCtx, root, excerpt, topic);
             }
         } catch (UnauthorizedException | BadRequestException ex) {
@@ -274,15 +308,68 @@ public class MqttTelemetryHandler {
         telemetryIngestService.ingest(envelope);
     }
 
+    private void ingestPlc(TopicContext topicCtx, JsonNode root, String topic, Device device) {
+        if (device != null) {
+            DeviceKind kind = device.getDeviceKind();
+            if (kind == DeviceKind.IOT || kind == DeviceKind.MQTT_GATEWAY || kind == DeviceKind.REST_GATEWAY) {
+                throw new BadRequestException("IoT devices do not accept PLC telemetry");
+            }
+            if (DeviceCapability.of(kind) != DeviceCapability.PLC && kind != DeviceKind.ESP_HUB) {
+                throw new BadRequestException("Device is not registered for PLC telemetry");
+            }
+            plcIngestService.ingestPayload(device, root, topic);
+            return;
+        }
+        Long plantId = registeredPlantId();
+        if (plantId == null) {
+            plantId = topicCtx != null ? topicCtx.plantId()
+                    : (root.has("plantId") ? root.get("plantId").asLong() : null);
+        }
+        String deviceUid = topicCtx != null ? topicCtx.deviceUid() : text(root, "deviceId");
+        plcIngestService.ingest(PlcIngestService.Report.builder()
+                .transport(IngestTransport.MQTT)
+                .plantId(plantId)
+                .deviceUid(deviceUid)
+                .equipment(text(root, "equipment"))
+                .status(text(root, "status"))
+                .messageId(text(root, "messageId"))
+                .topic(topic)
+                .schemaVersion(text(root, "schemaVersion"))
+                .build());
+    }
+
+    private Device authenticatedDevice() {
+        if (SecurityContextHolder.getContext().getAuthentication() instanceof DevicePrincipal principal) {
+            return deviceRepository.findById(principal.getDeviceId()).orElse(null);
+        }
+        return null;
+    }
+
+    private void logMqtt(Device device, String topic, JsonNode payload, boolean valid, String error) {
+        if (devicePayloadConfigService == null) {
+            return;
+        }
+        try {
+            devicePayloadConfigService.log(device, "IN", topic, payload, valid, error,
+                    device == null ? null : device.getConfigVersion());
+        } catch (Exception ignored) {
+            // Diagnostic log must not fail ingest.
+        }
+    }
+
     private TopicContext parseTopic(String topic) {
         if (topic == null || topic.isBlank()) {
             return null;
         }
-        Matcher m = SWARM_V1_TELEMETRY.matcher(topic);
-        if (!m.matches()) {
-            return null;
+        Matcher telemetry = SWARM_V1_TELEMETRY.matcher(topic);
+        if (telemetry.matches()) {
+            return new TopicContext(telemetry.group(1), Long.parseLong(telemetry.group(2)), telemetry.group(3));
         }
-        return new TopicContext(m.group(1), Long.parseLong(m.group(2)), m.group(3));
+        Matcher plc = SWARM_V1_PLC.matcher(topic);
+        if (plc.matches()) {
+            return new TopicContext(plc.group(1), Long.parseLong(plc.group(2)), plc.group(3));
+        }
+        return null;
     }
 
     private Long registeredPlantId() {

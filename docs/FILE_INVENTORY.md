@@ -38,6 +38,16 @@
 | `backend/src/main/java/com/biopower/controller/PartnerAdminController.java` | HTTP API controller for SWARM partneradmin endpoints. |
 | `backend/src/main/java/com/biopower/controller/PartnerTelemetryController.java` | HTTP API controller for SWARM partnertelemetry endpoints. |
 | `backend/src/main/java/com/biopower/controller/PlantController.java` | HTTP API controller for SWARM plant endpoints. |
+| `backend/src/main/java/com/biopower/controller/PlcController.java` | Super Admin PLC equipment list and commands. |
+| `backend/src/main/java/com/biopower/controller/MainControlController.java` | Super Admin Main Control snapshot and PLC enablement. |
+| `backend/src/main/java/com/biopower/service/PlcIngestService.java` | Persists ESP32-reported PLC equipment/status. |
+| `backend/src/main/java/com/biopower/service/PlcCommandService.java` | PLC writes via existing MQTT broker. |
+| `backend/src/main/java/com/biopower/mqtt/MqttCommandPublisher.java` | MQTT publish helper (same factory as IoT). |
+| `docs/SWARM_SYSTEM_ARCHITECTURE.md` | Implemented SWARM architecture after PLC work. |
+| `docs/SWARM_IOT_ESP32_COMMUNICATION.md` | Confirmed IoT/ESP32 communication from this repo. |
+| `docs/SWARM_PLC_INTEGRATION.md` | Implemented PLC integration. |
+| `docs/SWARM_DATABASE_REFERENCE.md` | Schema reference for IoT/PLC tables. |
+| `docs/SWARM_ENVIRONMENT_CONFIGURATION.md` | Environment and MQTT placeholder settings. |
 | `backend/src/main/java/com/biopower/controller/ReportSettingsController.java` | HTTP API controller for SWARM reportsettings endpoints. |
 | `backend/src/main/java/com/biopower/controller/SensorNodeController.java` | HTTP API controller for SWARM sensornode endpoints. |
 | `backend/src/main/java/com/biopower/controller/UserController.java` | HTTP API controller for SWARM user endpoints. |

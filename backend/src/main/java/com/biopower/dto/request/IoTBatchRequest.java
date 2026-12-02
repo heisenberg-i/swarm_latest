@@ -3,7 +3,6 @@ package com.biopower.dto.request;
 
 import com.biopower.model.enums.SensorType;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
@@ -23,9 +22,15 @@ public class IoTBatchRequest {
     /** Idempotency key; duplicates are acknowledged without re-alerting. */
     private String messageId;
     private LocalDateTime timestamp;
-    @NotEmpty
+    /**
+     * Sensor readings for existing IoT ingest. Optional when equipment+status (PLC) are present.
+     */
     @Valid
     private List<Reading> readings;
+    /** PLC-specific field reported by ESP32. */
+    private String equipment;
+    /** PLC-specific field reported by ESP32. */
+    private String status;
 
     @Data
     public static class Reading {

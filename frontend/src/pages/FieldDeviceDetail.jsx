@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
-  Alert, Box, Button, Card, CardContent, FormControl, Grid, InputLabel,
+  Alert, Box, Button, Card, CardContent, Chip, FormControl, Grid, InputLabel,
   MenuItem, Select, Stack, Table, TableBody, TableCell, TableHead, TableRow,
   ToggleButton, ToggleButtonGroup, Typography,
 } from '@mui/material';
@@ -124,6 +124,7 @@ export default function FieldDeviceDetail() {
         <StatusBadge status={device.provisioningStatus || device.lifecycle} variant="outlined" />
         <StatusBadge status={`${device.sensorCount ?? channels.length} sensors`} variant="outlined" />
         <StatusBadge status={`${device.nodeCount ?? nodeIds.length} nodes`} variant="outlined" />
+        <Chip size="small" color={device.capability === 'PLC' ? 'secondary' : 'default'} label={device.capability === 'PLC' ? 'PLC — monitoring + control (Super Admin)' : 'IoT — monitoring'} />
       </Stack>
 
       <Grid container spacing={2}>
@@ -146,7 +147,8 @@ export default function FieldDeviceDetail() {
           <Card>
             <CardContent>
               <Typography variant="h6" sx={{ mb: 1 }}>Connection</Typography>
-              <Typography variant="body2">{device.deviceKind?.replaceAll('_', ' ')}</Typography>
+              <Typography variant="body2">{device.capability || device.deviceKind?.replaceAll('_', ' ')}</Typography>
+              <Typography variant="caption" color="text.secondary">{device.deviceKind?.replaceAll('_', ' ')}</Typography>
               <Typography variant="body2" color="text.secondary">
                 Firmware {device.firmwareVersion || '—'} · config v{device.configVersion ?? '—'}
               </Typography>

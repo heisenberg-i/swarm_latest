@@ -54,6 +54,15 @@ function sharedComponents(mode) {
         sizeSmall: { height: 22, fontSize: '0.7rem' },
       },
     },
+    MuiTableRow: {
+      styleOverrides: {
+        root: {
+          '&.MuiTableRow-hover:hover': {
+            backgroundColor: isDark ? 'rgba(56,189,248,0.06)' : 'rgba(11,110,153,0.04)',
+          },
+        },
+      },
+    },
     MuiTableCell: {
       styleOverrides: {
         head: {

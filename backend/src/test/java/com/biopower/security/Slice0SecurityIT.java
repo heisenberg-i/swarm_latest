@@ -50,4 +50,20 @@ class Slice0SecurityIT {
     void reportsWithoutPlantIdAreRejected() throws Exception {
         mockMvc.perform(get("/reports")).andExpect(status().isBadRequest());
     }
+
+    @Test
+    void plcRequiresAuthentication() throws Exception {
+        mockMvc.perform(get("/plc/equipment")).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    @WithMockUser(roles = "OPERATOR")
+    void plcForbiddenForOperator() throws Exception {
+        mockMvc.perform(get("/plc/equipment")).andExpect(status().isForbidden());
+    }
+
+    @Test
+    void mainControlRequiresAuthentication() throws Exception {
+        mockMvc.perform(get("/main-control")).andExpect(status().isUnauthorized());
+    }
 }

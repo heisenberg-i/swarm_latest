@@ -53,6 +53,11 @@ public class SettingsService {
         saveIfAbsent("alert.pressure.max", "2.5", "ALERT", "Maximum pressure bar");
         saveIfAbsent("mqtt.broker.url", "tcp://localhost:1883", "MQTT", "MQTT broker URL");
         saveIfAbsent("mqtt.topic", "biopower/sensors/#", "MQTT", "MQTT subscription topic");
+        saveIfAbsent("mqtt.plc.read.topic", "swarm/v1/+/+/+/plc", "MQTT",
+                "PLACEHOLDER PLC read topic. Runtime uses MQTT_PLC_READ_TOPIC / mqtt.plc-read-topic.");
+        saveIfAbsent("mqtt.plc.write.topic.template",
+                "swarm/v1/{tenantId}/{plantId}/{deviceUid}/plc/command", "MQTT",
+                "PLACEHOLDER PLC write topic template. Runtime uses MQTT_PLC_WRITE_TOPIC_TEMPLATE.");
         saveIfAbsent("mail.smtp.host", "smtp.gmail.com", "EMAIL", "SMTP host");
         saveIfAbsent("ai.analysis.interval", "300", "AI", "AI analysis interval seconds");
         saveIfAbsent("report.schedule.daily", "06:00", "REPORT", "Daily report generation time");

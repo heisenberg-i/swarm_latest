@@ -28,7 +28,7 @@ export default function Devices() {
     plantId: searchParams.get('plantId') || '',
     deviceName: '',
     deviceUid: '',
-    deviceKind: 'MQTT_GATEWAY',
+    deviceKind: 'IOT',
     channels: [],
   });
 
@@ -174,7 +174,9 @@ export default function Devices() {
                   <TableCell sx={{ fontFamily: 'ui-monospace, monospace' }}>{d.deviceUid}</TableCell>
                   <TableCell>{d.tenantName || '—'}</TableCell>
                   <TableCell>{d.plantName || d.plantId}</TableCell>
-                  <TableCell>{d.deviceKind}</TableCell>
+                  <TableCell>
+                    <Chip size="small" color={d.capability === 'PLC' || d.deviceKind === 'PLC' || d.deviceKind === 'PLC_GATEWAY' ? 'secondary' : 'default'} label={d.capability || d.deviceKind} />
+                  </TableCell>
                   <TableCell><Chip size="small" label={d.status || d.connectionStatus || d.lifecycle} color={d.status === 'ONLINE' ? 'success' : d.status === 'SUSPENDED' ? 'error' : 'default'} /></TableCell>
                   <TableCell>{d.sensorCount ?? (d.channels || []).length}</TableCell>
                   <TableCell>{d.lastSeenAt || '—'}</TableCell>
@@ -226,13 +228,23 @@ export default function Devices() {
               />
             </Grid>
             <Grid item xs={12} sm={6}>
-              <TextField select fullWidth label="Device type" value={form.deviceKind} onChange={(e) => setForm({ ...form, deviceKind: e.target.value })}>
-                <MenuItem value="MQTT_GATEWAY">MQTT gateway</MenuItem>
+              <TextField
+                select
+                fullWidth
+                label="Device type"
+                helperText="IoT is monitoring-only. PLC adds configurable equipment telemetry and MQTT commands."
+                value={form.deviceKind}
+                onChange={(e) => setForm({ ...form, deviceKind: e.target.value })}
+              >
+                <MenuItem value="IOT">IoT — monitoring only</MenuItem>
+                <MenuItem value="PLC">PLC — monitoring and control</MenuItem>
+                <MenuItem value="MQTT_GATEWAY">MQTT gateway (IoT)</MenuItem>
                 <MenuItem value="ESP_HUB">ESP hub</MenuItem>
-                <MenuItem value="REST_GATEWAY">REST gateway</MenuItem>
+                <MenuItem value="REST_GATEWAY">REST gateway (IoT)</MenuItem>
                 <MenuItem value="PLC_GATEWAY">PLC gateway</MenuItem>
               </TextField>
             </Grid>
+            {form.deviceKind !== 'PLC' && form.deviceKind !== 'PLC_GATEWAY' && (
             <Grid item xs={12}>
               <Typography variant="subtitle2" sx={{ mb: 1 }}>Optional channel pre-declaration</Typography>
               <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
@@ -286,6 +298,7 @@ export default function Devices() {
               ))}
               <Button size="small" onClick={addChannel}>Add channel</Button>
             </Grid>
+            )}
           </Grid>
         </DialogContent>
         <DialogActions>

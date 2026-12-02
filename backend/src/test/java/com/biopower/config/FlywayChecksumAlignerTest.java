@@ -30,6 +30,9 @@ class FlywayChecksumAlignerTest {
         assertEquals(-729282543, v1);
         assertEquals(2127360042, v2);
         assertFalse(FlywayChecksumAligner.LEGACY_V2_CHECKSUMS.contains(v2));
+        int v4 = FlywayChecksumAligner.checksumClasspathResource(FlywayChecksumAligner.V4_RESOURCE);
+        assertTrue(FlywayChecksumAligner.LEGACY_V4_CHECKSUMS.contains(324358153));
+        assertFalse(FlywayChecksumAligner.LEGACY_V4_CHECKSUMS.contains(v4));
     }
 
     private static String readResource(String resource) throws IOException {

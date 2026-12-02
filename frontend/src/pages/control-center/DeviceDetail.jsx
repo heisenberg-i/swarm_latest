@@ -8,6 +8,8 @@ import {
 } from '@mui/material';
 import { controlCenterAPI } from '../../services/api';
 import CopyableId from '../../components/common/CopyableId';
+import JsonPreview from '../../components/common/JsonPreview';
+import PlcPayloadConfigPanel from '../../components/plc/PlcPayloadConfigPanel';
 import useSensorCatalog from '../../utils/useSensorCatalog';
 
 function downloadJson(filename, payload) {
@@ -175,7 +177,8 @@ export default function DeviceDetail() {
       <Stack direction="row" spacing={1} sx={{ my: 1 }} flexWrap="wrap" useFlexGap>
         <Chip size="small" color="primary" label={device.status || device.connectionStatus || 'Unknown'} />
         <Chip size="small" label={device.provisioningStatus || device.lifecycle} />
-        <Chip size="small" label={device.deviceKind} />
+        <Chip size="small" label={device.capability || device.deviceKind} color={device.capability === 'PLC' ? 'secondary' : 'default'} />
+        <Chip size="small" variant="outlined" label={device.deviceKind} />
         <Chip size="small" variant="outlined" label={`${device.sensorCount ?? (device.channels || []).length} sensors`} />
         <Chip size="small" variant="outlined" label={`${device.nodeCount ?? 0} nodes`} />
       </Stack>
@@ -221,6 +224,12 @@ export default function DeviceDetail() {
               <Typography variant="h6" sx={{ mb: 1 }}>MQTT</Typography>
               <CopyableId label="Broker" value={`${provisioning?.mqttBrokerHost}:${provisioning?.mqttBrokerPort}`} />
               <CopyableId label="Telemetry topic" value={provisioning?.mqttTelemetryTopic} />
+              {(device.capability === 'PLC' || device.deviceKind === 'PLC' || device.deviceKind === 'PLC_GATEWAY' || device.deviceKind === 'ESP_HUB') && (
+                <>
+                  <CopyableId label="PLC read topic" value={provisioning?.mqttPlcReadTopic} />
+                  <CopyableId label="PLC write topic" value={provisioning?.mqttPlcWriteTopic} />
+                </>
+              )}
               <CopyableId label="MQTT username" value={provisioning?.mqttAuthUsername} />
               {provisioning?.deviceSecret && <CopyableId label="MQTT password / device secret" value={provisioning.deviceSecret} />}
               <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
@@ -285,25 +294,18 @@ export default function DeviceDetail() {
         <Grid item xs={12}>
           <Card>
             <CardContent>
-              <Typography variant="h6" sx={{ mb: 1 }}>Expected payload ({provisioning?.schemaVersion})</Typography>
-              <Box
-                component="pre"
-                sx={{
-                  p: 2,
-                  bgcolor: 'action.hover',
-                  borderRadius: 1,
-                  overflow: 'auto',
-                  fontSize: 13,
-                }}
-              >
-                {JSON.stringify(provisioning?.payloadExample || {}, null, 2)}
-              </Box>
+              <JsonPreview title={`Expected IoT payload (${provisioning?.schemaVersion || '1.0'})`} value={provisioning?.payloadExample} />
               <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
                 {(provisioning?.notes || []).join(' ')}
               </Typography>
             </CardContent>
           </Card>
         </Grid>
+        {(device.capability === 'PLC' || device.deviceKind === 'PLC' || device.deviceKind === 'PLC_GATEWAY' || device.deviceKind === 'ESP_HUB') && (
+          <Grid item xs={12}>
+            <PlcPayloadConfigPanel deviceId={id} />
+          </Grid>
+        )}
       </Grid>
 
       <Dialog open={reassignOpen} onClose={() => setReassignOpen(false)} fullWidth maxWidth="sm">

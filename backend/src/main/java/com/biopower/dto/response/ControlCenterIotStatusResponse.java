@@ -22,6 +22,10 @@ public class ControlCenterIotStatusResponse {
     private String lastError;
     private String swarmTopicPattern;
     private String legacyTopicPattern;
+    /** PLACEHOLDER PLC subscribe pattern. Does not replace swarmTopicPattern. */
+    private String plcReadTopicPattern;
+    /** PLACEHOLDER PLC publish template. */
+    private String plcWriteTopicTemplate;
     private String protocolVersion;
     private int registeredDevices;
     private int devicesSeen;

@@ -61,6 +61,9 @@ mqtt:
   client-id: ${MQTT_CLIENT_ID:swarm-backend}
   topic: ${MQTT_LEGACY_TOPIC:biopower/sensors/#}
   swarm-topic: ${MQTT_SWARM_TOPIC:swarm/v1/+/+/+/telemetry}
+  # PLACEHOLDER — NOT A LIVE BROKER ADDRESS. Same MQTT client as IoT; replace when hosted.
+  plc-read-topic: ${MQTT_PLC_READ_TOPIC:swarm/v1/+/+/+/plc}
+  plc-write-topic-template: ${MQTT_PLC_WRITE_TOPIC_TEMPLATE:swarm/v1/{tenantId}/{plantId}/{deviceUid}/plc/command}
   username: ${MQTT_USER:}
   password: ${MQTT_PASSWORD:}
   ingest-max-attempts: ${MQTT_INGEST_MAX_ATTEMPTS:3}

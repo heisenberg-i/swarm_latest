@@ -61,11 +61,11 @@ export default function AppChrome({
                 px: 1.5,
                 py: 0.75,
                 display: 'block',
-                color: 'rgba(148,163,184,0.8)',
-                letterSpacing: '0.08em',
+                color: 'rgba(148,163,184,0.72)',
+                letterSpacing: '0.14em',
                 fontWeight: 700,
                 textTransform: 'uppercase',
-                fontSize: '0.65rem',
+                fontSize: '0.62rem',
               }}
             >
               {group.section}

@@ -95,6 +95,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.DELETE, "/plants/**").hasRole("SUPER_ADMIN")
                         .requestMatchers("/users/**").hasAnyRole("SUPER_ADMIN", "PLANT_ADMIN")
                         .requestMatchers("/settings/**").hasRole("SUPER_ADMIN")
+                        .requestMatchers("/main-control/**").hasRole("SUPER_ADMIN")
+                        .requestMatchers("/plc/**").hasRole("SUPER_ADMIN")
                         .anyRequest().authenticated())
                 .authenticationProvider(authenticationProvider())
                 .addFilterBefore(ingestRateLimitFilter, UsernamePasswordAuthenticationFilter.class)

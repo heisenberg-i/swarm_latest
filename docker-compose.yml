@@ -88,6 +88,8 @@ services:
       MQTT_USER: ${MQTT_USER:-swarm-backend}
       MQTT_PASSWORD: ${MQTT_PASSWORD:-changeme-mqtt-backend}
       MQTT_SWARM_TOPIC: ${MQTT_SWARM_TOPIC:-swarm/v1/+/+/+/telemetry}
+      MQTT_PLC_READ_TOPIC: ${MQTT_PLC_READ_TOPIC:-swarm/v1/+/+/+/plc}
+      MQTT_PLC_WRITE_TOPIC_TEMPLATE: ${MQTT_PLC_WRITE_TOPIC_TEMPLATE:-swarm/v1/{tenantId}/{plantId}/{deviceUid}/plc/command}
       MQTT_TRUST_BROKER_ACLS: ${MQTT_TRUST_BROKER_ACLS:-true}
       SWARM_BOOTSTRAP_ADMIN_EMAIL: ${SWARM_BOOTSTRAP_ADMIN_EMAIL:-}
       SWARM_BOOTSTRAP_ADMIN_PASSWORD: ${SWARM_BOOTSTRAP_ADMIN_PASSWORD:-}

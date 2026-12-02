@@ -189,6 +189,20 @@ export const controlCenterAPI = {
   deleteCompany: (id) => api.delete(`/control-center/companies/${id}`),
 };
 
+export const mainControlAPI = {
+  get: () => api.get('/main-control'),
+  setPlantPlc: (plantId, enabled) => api.patch(`/main-control/plants/${plantId}/plc`, { enabled }),
+};
+
+export const plcAPI = {
+  listEquipment: (plantId) => api.get('/plc/equipment', { params: plantId ? { plantId } : {} }),
+  sendCommand: (body) => api.post('/plc/commands', body),
+  getPayloadConfig: (deviceId) => api.get(`/plc/devices/${deviceId}/payload-config`),
+  savePayloadConfig: (deviceId, body) => api.put(`/plc/devices/${deviceId}/payload-config`, body),
+  previewPayload: (deviceId, schemaJson) => api.post(`/plc/devices/${deviceId}/payload-preview`, { schemaJson }),
+  mqttMessages: (deviceId) => api.get(`/plc/devices/${deviceId}/mqtt-messages`),
+};
+
 export const hmiAPI = {
   getDiagram: (plantId) => api.get(`/hmi/${plantId}/diagram`),
   getState: (plantId) => api.get(`/hmi/${plantId}/state`),

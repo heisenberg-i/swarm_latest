@@ -1,6 +1,7 @@
 // PURPOSE: Request/response DTO for SWARM API payloads (FieldDeviceResponse).
 package com.biopower.dto.response;
 
+import com.biopower.model.enums.DeviceCapability;
 import com.biopower.model.enums.DeviceKind;
 import com.biopower.model.enums.DeviceLifecycle;
 import lombok.Builder;
@@ -22,6 +23,7 @@ public class FieldDeviceResponse {
     private String chipId;
     private String deviceName;
     private DeviceKind deviceKind;
+    private DeviceCapability capability;
     private DeviceLifecycle lifecycle;
     /** Derived: REGISTERED, PROVISIONED, AWAITING_TELEMETRY, ONLINE, OFFLINE, SUSPENDED, RETIRED. */
     private String status;

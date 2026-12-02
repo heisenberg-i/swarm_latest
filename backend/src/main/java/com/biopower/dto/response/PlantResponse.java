@@ -27,6 +27,7 @@ public class PlantResponse {
     private HealthStatus healthStatus;
     private List<String> enabledSensorTypes;
     private boolean hmiEnabled;
+    private boolean plcEnabled;
     private UUID companyId;
     private String companyName;
     private LocalDateTime createdAt;

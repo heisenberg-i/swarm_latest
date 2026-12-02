@@ -73,6 +73,12 @@ public class DeviceProvisioningService {
     @Value("${mqtt.topic:biopower/sensors/#}")
     private String legacyTopic;
 
+    @Value("${mqtt.plc-read-topic:swarm/v1/+/+/+/plc}")
+    private String plcReadTopic;
+
+    @Value("${mqtt.plc-write-topic-template:swarm/v1/{tenantId}/{plantId}/{deviceUid}/plc/command}")
+    private String plcWriteTopicTemplate;
+
     @Value("${biopower.swarm.mqtt-public-host:127.0.0.1}")
     private String mqttPublicHost;
 
@@ -309,6 +315,8 @@ public class DeviceProvisioningService {
                 .lastError(mqttConnectionHealth.getLastError())
                 .swarmTopicPattern(swarmTopic)
                 .legacyTopicPattern(legacyTopic)
+                .plcReadTopicPattern(plcReadTopic)
+                .plcWriteTopicTemplate(plcWriteTopicTemplate)
                 .protocolVersion(PROTOCOL)
                 .registeredDevices(devices.size())
                 .devicesSeen(seen)
@@ -361,6 +369,9 @@ public class DeviceProvisioningService {
         UUID tenantId = device.getTenantId();
         String topic = PROTOCOL + "/" + tenantId + "/" + device.getPlantId() + "/" + device.getDeviceUid()
                 + "/telemetry";
+        String plcRead = PROTOCOL + "/" + tenantId + "/" + device.getPlantId() + "/" + device.getDeviceUid() + "/plc";
+        String plcWrite = PlcIngestService.writeTopic(plcWriteTopicTemplate, tenantId, device.getPlantId(),
+                device.getDeviceUid());
         List<DeviceChannel> channels = deviceChannelRepository.findByDeviceIdOrderByChannelIdAsc(device.getId());
         List<Map<String, Object>> readingExamples = new ArrayList<>();
         for (DeviceChannel channel : channels) {
@@ -416,6 +427,8 @@ public class DeviceProvisioningService {
                 .mqttInternalHost(mqttInternalHost)
                 .mqttInternalPort(mqttInternalPort)
                 .mqttTelemetryTopic(topic)
+                .mqttPlcReadTopic(plcRead)
+                .mqttPlcWriteTopic(plcWrite)
                 .mqttLegacyTopic(legacyTopic)
                 .mqttQos(1)
                 .mqttAuthUsername(device.getDeviceUid())
