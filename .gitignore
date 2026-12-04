@@ -44,3 +44,19 @@ backups/
 # NOVA reference packs (integrated into app; keep out of git)
 nova-op-swarm-pack-*.zip
 NOVA_OP_SWARM_PACK/
+.env
+*.pem
+**/passwords
+**/dynamic-security.json
+certs/
+.env
+*.pem
+**/passwords
+**/dynamic-security.json
+certs/
+.env
+*.pem
+**/passwords
+**/dynamic-security.json
+certs/
+nano.*.save
