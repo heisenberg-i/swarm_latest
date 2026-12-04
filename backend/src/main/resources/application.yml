@@ -72,6 +72,13 @@ mqtt:
   # restrict swarm/v1/{tenant}/{plant}/{deviceUid}/telemetry to that device UID.
   # Tests set false. Demo Mosquitto must use password + per-device ACL (no anonymous).
   trust-broker-acls: ${MQTT_TRUST_BROKER_ACLS:true}
+  dynamic-security:
+    enabled: ${MQTT_DYNSEC_ENABLED:false}
+    broker-url: ${MQTT_DYNSEC_BROKER:}
+    username: ${MQTT_DYNSEC_USER:}
+    password: ${MQTT_DYNSEC_PASSWORD:}
+    client-id: ${MQTT_DYNSEC_CLIENT_ID:swarm-dynsec-manager}
+    timeout-seconds: ${MQTT_DYNSEC_TIMEOUT_SECONDS:10}
 
 biopower:
   bootstrap:

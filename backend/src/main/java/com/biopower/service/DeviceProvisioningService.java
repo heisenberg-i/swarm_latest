@@ -23,6 +23,7 @@ import com.biopower.model.enums.DeviceLifecycle;
 import com.biopower.model.enums.NodeStatus;
 import com.biopower.model.enums.SensorType;
 import com.biopower.mqtt.MqttConnectionHealth;
+import com.biopower.mqtt.MosquittoDynamicSecurityService;
 import com.biopower.repository.DeviceAuditEventRepository;
 import com.biopower.repository.DeviceChannelRepository;
 import com.biopower.repository.DeviceRepository;
@@ -33,6 +34,7 @@ import com.biopower.util.DeviceSecretHasher;
 import com.biopower.util.DeviceStatuses;
 import com.biopower.util.SensorCatalog;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -63,6 +65,7 @@ public class DeviceProvisioningService {
     private final MqttConnectionHealth mqttConnectionHealth;
     private final IngestRejectedRepository ingestRejectedRepository;
     private final DeviceAuditEventRepository deviceAuditEventRepository;
+    private final ObjectProvider<MosquittoDynamicSecurityService> dynamicSecurityProvider;
 
     @Value("${mqtt.enabled:false}")
     private boolean mqttEnabled;
@@ -152,6 +155,13 @@ public class DeviceProvisioningService {
             upsertChannel(device.getId(), spec, channelId, node.getNodeId());
         }
 
+        // Provision the broker before exposing the one-time secret. Broker failure aborts
+        // the surrounding database transaction and prevents credential issuance.
+        MosquittoDynamicSecurityService dynamicSecurity = dynamicSecurity();
+        if (dynamicSecurity != null) {
+            dynamicSecurity.provisionDevice(device.getDeviceUid(), rawSecret, device.getTenantId(), device.getPlantId());
+        }
+
         HardwareProvisioningResponse response =
                 toProvisioning(deviceRepository.findById(device.getId()).orElse(device), rawSecret, true);
         audit(device, "REGISTERED", "Assigned to tenant " + tenant.getId() + " plant " + plant.getPlantId());
@@ -191,7 +201,12 @@ public class DeviceProvisioningService {
     @Transactional
     public HardwareProvisioningResponse rotateSecret(Long id) {
         Device device = requireDevice(id);
-        String raw = deviceRegistryService.rotateSecret(id);
+        String raw = DeviceSecretHasher.generateRawSecret();
+        MosquittoDynamicSecurityService dynamicSecurity = dynamicSecurity();
+        if (dynamicSecurity != null) {
+            dynamicSecurity.rotatePassword(device.getDeviceUid(), raw);
+        }
+        device.setSecretHash(DeviceSecretHasher.hash(raw));
         device.setLegacyCompat(false);
         device.setConfigVersion(device.getConfigVersion() + 1);
         deviceRepository.save(device);
@@ -202,6 +217,10 @@ public class DeviceProvisioningService {
     @Transactional
     public HardwareProvisioningResponse revokeSecret(Long id) {
         Device device = requireDevice(id);
+        MosquittoDynamicSecurityService dynamicSecurity = dynamicSecurity();
+        if (dynamicSecurity != null) {
+            dynamicSecurity.disableClient(device.getDeviceUid());
+        }
         device.setSecretHash(null);
         device.setLegacyCompat(false);
         device.setConfigVersion(device.getConfigVersion() + 1);
@@ -225,6 +244,11 @@ public class DeviceProvisioningService {
         Long previousPlant = device.getPlantId();
         if (tenant.getId().equals(previousTenant) && plant.getPlantId().equals(previousPlant)) {
             return fieldDeviceQueryService.describe(device);
+        }
+
+        MosquittoDynamicSecurityService dynamicSecurity = dynamicSecurity();
+        if (dynamicSecurity != null && device.getSecretHash() != null) {
+            dynamicSecurity.updateDeviceTopics(device.getDeviceUid(), tenant.getId(), plant.getPlantId());
         }
 
         for (DeviceChannel channel : deviceChannelRepository.findByDeviceIdOrderByChannelIdAsc(device.getId())) {
@@ -260,6 +284,17 @@ public class DeviceProvisioningService {
         DeviceLifecycle previous = device.getLifecycle();
         if (next == DeviceLifecycle.ACTIVE && device.getLastSeenAt() == null) {
             next = DeviceLifecycle.COMMISSIONING;
+        }
+        MosquittoDynamicSecurityService dynamicSecurity = dynamicSecurity();
+        if (dynamicSecurity != null) {
+            if (next == DeviceLifecycle.SUSPENDED || next == DeviceLifecycle.RETIRED) {
+                dynamicSecurity.disableClient(device.getDeviceUid());
+            } else if (previous == DeviceLifecycle.SUSPENDED || previous == DeviceLifecycle.RETIRED) {
+                if (device.getSecretHash() == null) {
+                    throw new BadRequestException("Rotate device credentials before reactivating broker access");
+                }
+                dynamicSecurity.enableClient(device.getDeviceUid());
+            }
         }
         device.setLifecycle(next);
         deviceRepository.save(device);
@@ -452,6 +487,10 @@ public class DeviceProvisioningService {
                 .reasonDetail(row.getReasonDetail())
                 .receivedAt(row.getReceivedAt() == null ? null : row.getReceivedAt().toInstant(ZoneOffset.UTC))
                 .build();
+    }
+
+    private MosquittoDynamicSecurityService dynamicSecurity() {
+        return dynamicSecurityProvider.getIfAvailable();
     }
 
     private String allocateUid(String requested, String chipId) {
