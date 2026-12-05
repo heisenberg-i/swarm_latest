@@ -51,6 +51,7 @@ import {
 } from '@mui/icons-material';
 
 import { hardwareAPI } from '../../services/api';
+import HardwareQrLabel from '../../components/hardware/HardwareQrLabel';
 
 // =========================================================
 // CONSTANTS
@@ -1505,6 +1506,11 @@ export default function HardwareInventory() {
 
               <Divider />
 
+              <HardwareQrLabel
+                deviceUid={provisioning.deviceUid}
+                deviceType={provisioning.deviceType}
+              />
+
               <TextField
 
                 fullWidth
@@ -1739,6 +1745,11 @@ export default function HardwareInventory() {
                 </Alert>
 
               )}
+
+              <HardwareQrLabel
+                deviceUid={selectedHardware.deviceUid}
+                deviceType={selectedHardware.deviceType}
+              />
 
               <Alert severity="info">
 
