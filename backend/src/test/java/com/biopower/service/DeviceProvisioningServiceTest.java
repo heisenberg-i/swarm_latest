@@ -17,6 +17,8 @@ import com.biopower.model.enums.DeviceKind;
 import com.biopower.model.enums.DeviceLifecycle;
 import com.biopower.model.enums.SensorType;
 import com.biopower.mqtt.MqttConnectionHealth;
+import com.biopower.mqtt.MosquittoDynamicSecurityService;
+import org.springframework.beans.factory.ObjectProvider;
 import com.biopower.repository.DeviceAuditEventRepository;
 import com.biopower.repository.DeviceChannelRepository;
 import com.biopower.repository.DeviceRepository;
@@ -54,6 +56,7 @@ class DeviceProvisioningServiceTest {
     @Mock MqttConnectionHealth mqttConnectionHealth;
     @Mock IngestRejectedRepository ingestRejectedRepository;
     @Mock DeviceAuditEventRepository deviceAuditEventRepository;
+    @Mock ObjectProvider<MosquittoDynamicSecurityService> dynamicSecurityProvider;
 
     @InjectMocks
     DeviceProvisioningService service;
