@@ -40,7 +40,7 @@ public class MosquittoDynamicSecurityService {
     private final Object requestLock = new Object();
 
     private MqttClient client;
-    private CompletableFuture<JsonNode> pendingResponse;
+    private volatile CompletableFuture<JsonNode> pendingResponse;
 
     public MosquittoDynamicSecurityService(
             ObjectMapper mapper,
@@ -176,8 +176,14 @@ public class MosquittoDynamicSecurityService {
                 client = new MqttClient(brokerUrl, clientId, new MemoryPersistence());
                 client.setCallback(new MqttCallback() {
                     @Override public void connectionLost(Throwable cause) {
-                        log.warn("Dynamic Security MQTT connection lost");
-                    }
+			log.warn("Dynamic Security MQTT connection lost");
+
+ 			CompletableFuture<JsonNode> waiter = pendingResponse;
+
+			if (waiter != null) {
+        		    waiter.completeExceptionally(cause);
+    			}
+		    }
                     @Override public void messageArrived(String topic, MqttMessage message) {
                         if (!RESPONSE_TOPIC.equals(topic)) return;
                         CompletableFuture<JsonNode> waiter = pendingResponse;
@@ -195,7 +201,7 @@ public class MosquittoDynamicSecurityService {
                 MqttConnectOptions options = new MqttConnectOptions();
                 options.setUserName(username);
                 options.setPassword(password.toCharArray());
-                options.setAutomaticReconnect(true);
+                options.setAutomaticReconnect(false);
                 options.setCleanSession(true);
                 options.setConnectionTimeout(timeoutSeconds);
                 options.setKeepAliveInterval(30);
