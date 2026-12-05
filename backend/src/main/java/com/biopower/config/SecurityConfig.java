@@ -12,13 +12,16 @@ import com.biopower.security.JwtAuthenticationFilter;
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.beans.factory.annotation.Value;
+
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import org.springframework.http.HttpMethod;
 
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
+import org.springframework.security.authorization.AuthorizationDecision;
 
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
@@ -150,6 +153,7 @@ public class SecurityConfig {
                         ).permitAll()
 
                         // Hardware commissioning.
+                        // Tenant-level authorized users only.
 
                         .requestMatchers(
                                 "/technician/**"
@@ -158,15 +162,15 @@ public class SecurityConfig {
                                 "SUPER_ADMIN"
                         )
 
-                        // Hardware manufacturing and inventory.
+                        // Global hardware manufacturing and inventory.
+                        // Only platform-level Control Center Admins.
 
                         .requestMatchers(
                                 "/admin/hardware",
                                 "/admin/hardware/**"
-                        ).hasRole("SUPER_ADMIN")
+                        ).hasRole("CONTROL_CENTER_ADMIN")
 
-                        // Technicians cannot access general
-                        // application or device-management APIs.
+                        // Existing IoT ingestion endpoints.
 
                         .requestMatchers(
                                 HttpMethod.POST,
@@ -184,6 +188,8 @@ public class SecurityConfig {
                                 "/control-center/**"
                         ).hasRole("CONTROL_CENTER_ADMIN")
 
+                        // Existing partner API authentication.
+
                         .requestMatchers(
                                 "/partner/v1/**"
                         ).authenticated()
@@ -191,6 +197,8 @@ public class SecurityConfig {
                         .requestMatchers(
                                 "/admin/partner/**"
                         ).hasRole("SUPER_ADMIN")
+
+                        // Existing administrative permissions.
 
                         .requestMatchers(
                                 "/admin/**"
@@ -260,21 +268,20 @@ public class SecurityConfig {
                                             && current.isAuthenticated()
 
                                             && !(current instanceof
-                                                org.springframework.security.authentication
-                                                        .AnonymousAuthenticationToken)
+                                                    AnonymousAuthenticationToken)
 
                                             && current.getAuthorities()
                                                     .stream()
                                                     .noneMatch(authority ->
-                                                        "ROLE_TECHNICIAN"
-                                                            .equals(
-                                                                authority.getAuthority()
-                                                            )
+                                                            "ROLE_TECHNICIAN"
+                                                                    .equals(
+                                                                            authority.getAuthority()
+                                                                    )
                                                     );
 
-                                    return new
-                                            org.springframework.security.authorization
-                                                    .AuthorizationDecision(allowed);
+                                    return new AuthorizationDecision(
+                                            allowed
+                                    );
                                 }
                         )
                 )
