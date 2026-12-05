@@ -62,26 +62,21 @@ import PlantHmi from './pages/PlantHmi';
 // =========================================================
 
 import Companies from './pages/control-center/Companies';
-
-import CompanyDetail from
-  './pages/control-center/CompanyDetail';
-
-import PlantInventory from
-  './pages/control-center/PlantInventory';
-
+import CompanyDetail from './pages/control-center/CompanyDetail';
+import PlantInventory from './pages/control-center/PlantInventory';
 import Overview from './pages/control-center/Overview';
 import Approvals from './pages/control-center/Approvals';
 import HmiAccess from './pages/control-center/HmiAccess';
 import Devices from './pages/control-center/Devices';
 import DeviceDetail from './pages/control-center/DeviceDetail';
 import IotStatus from './pages/control-center/IotStatus';
+import HardwareInventory from './pages/control-center/HardwareInventory';
 
 // =========================================================
 // TECHNICIAN PAGES
 // =========================================================
 
-import TechnicianDashboard from
-  './pages/TechnicianDashboard';
+import TechnicianDashboard from './pages/TechnicianDashboard';
 
 // =========================================================
 // UTILITIES
@@ -280,28 +275,19 @@ function App() {
         element={<AuthCallback />}
       />
 
-      {/* =================================================
-          CONTROL CENTER APPLICATION
-          ================================================= */}
+      {/* CONTROL CENTER APPLICATION */}
 
       {controlUi ? (
 
         <Route
-
           path="/"
-
           element={
-
             <ProtectedRoute
               roles={['CONTROL_CENTER_ADMIN']}
             >
-
               <ControlCenterLayout />
-
             </ProtectedRoute>
-
           }
-
         >
 
           <Route
@@ -339,6 +325,21 @@ function App() {
             element={<HmiAccess />}
           />
 
+          {/* GLOBAL HARDWARE INVENTORY */}
+
+          <Route
+            path="hardware-inventory"
+            element={
+              <ProtectedRoute
+                roles={['CONTROL_CENTER_ADMIN']}
+              >
+                <HardwareInventory />
+              </ProtectedRoute>
+            }
+          />
+
+          {/* EXISTING DEVICE MANAGEMENT */}
+
           <Route
             path="devices"
             element={<Devices />}
@@ -363,76 +364,49 @@ function App() {
 
       ) : technicianUi ? (
 
-        /* ===============================================
-           DEDICATED TECHNICIAN APPLICATION
-           =============================================== */
+        /* DEDICATED TECHNICIAN APPLICATION */
 
         <Route
-
           path="/"
-
           element={
-
             <ProtectedRoute roles={['TECHNICIAN']}>
-
               <TechnicianLayout />
-
             </ProtectedRoute>
-
           }
-
         >
 
           <Route
-
             index
-
             element={
               <Navigate to="/technician" replace />
             }
-
           />
 
           <Route
-
             path="technician"
-
             element={<TechnicianDashboard />}
-
           />
 
           <Route
-
             path="change-password"
-
             element={<ChangePassword />}
-
           />
 
         </Route>
 
       ) : (
 
-        /* ===============================================
-           EXISTING PLANT MONITORING APPLICATION
-           =============================================== */
+        /* EXISTING PLANT MONITORING APPLICATION */
 
         <Route
-
           path="/"
-
           element={
-
             <ProtectedRoute
               roles={PLANT_APPLICATION_ROLES}
             >
-
               <MainLayout />
-
             </ProtectedRoute>
-
           }
-
         >
 
           <Route
@@ -451,72 +425,46 @@ function App() {
           />
 
           <Route
-
             path="plants"
-
             element={
-
               <ProtectedRoute
                 roles={['SUPER_ADMIN', 'PLANT_ADMIN']}
               >
-
                 <Plants />
-
               </ProtectedRoute>
-
             }
-
           />
 
           <Route
-
             path="sensors"
-
             element={
-
               <ProtectedRoute
                 roles={PLANT_APPLICATION_ROLES}
               >
-
                 <Sensors />
-
               </ProtectedRoute>
-
             }
-
           />
 
           <Route
-
             path="sensors/:id"
-
             element={
-
               <ProtectedRoute
                 roles={PLANT_APPLICATION_ROLES}
               >
-
                 <FieldDeviceDetail />
-
               </ProtectedRoute>
-
             }
-
           />
 
           <Route
-
             path="connect-device"
-
             element={
-
               <Navigate
                 to="/sensors?tab=pair"
                 replace
               />
-
             }
-
           />
 
           <Route
@@ -545,103 +493,61 @@ function App() {
           />
 
           <Route
-
             path="users"
-
             element={
-
               <ProtectedRoute
                 roles={['SUPER_ADMIN', 'PLANT_ADMIN']}
               >
-
                 <Users />
-
               </ProtectedRoute>
-
             }
-
           />
 
           <Route
-
             path="partners"
-
             element={
-
               <ProtectedRoute roles={['SUPER_ADMIN']}>
-
                 <Partners />
-
               </ProtectedRoute>
-
             }
-
           />
 
           <Route
-
             path="main-control"
-
             element={
-
               <ProtectedRoute roles={['SUPER_ADMIN']}>
-
                 <MainControl />
-
               </ProtectedRoute>
-
             }
-
           />
 
           <Route
-
             path="plc"
-
             element={
-
               <ProtectedRoute roles={['SUPER_ADMIN']}>
-
                 <PlcManagement />
-
               </ProtectedRoute>
-
             }
-
           />
 
           <Route
-
             path="settings"
-
             element={
-
               <ProtectedRoute roles={['SUPER_ADMIN']}>
-
                 <Settings />
-
               </ProtectedRoute>
-
             }
-
           />
 
           {/* SUPER ADMIN HARDWARE COMMISSIONING */}
 
           <Route
-
             path="technician"
-
             element={
-
               <ProtectedRoute roles={COMMISSIONING_ROLES}>
-
                 <TechnicianDashboard />
-
               </ProtectedRoute>
-
             }
-
           />
 
           <Route
@@ -655,21 +561,14 @@ function App() {
           />
 
           <Route
-
             path="help"
-
             element={
-
               <ProtectedRoute
                 roles={PLANT_APPLICATION_ROLES}
               >
-
                 <Help />
-
               </ProtectedRoute>
-
             }
-
           />
 
           <Route
@@ -684,11 +583,8 @@ function App() {
       {/* FALLBACK TO AUTHORIZED HOME PAGE */}
 
       <Route
-
         path="*"
-
         element={<Navigate to={home} replace />}
-
       />
 
     </Routes>
@@ -697,4 +593,3 @@ function App() {
 }
 
 export default App;
-
