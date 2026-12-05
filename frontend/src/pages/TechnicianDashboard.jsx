@@ -45,6 +45,9 @@ import {
 
 import { useAuth } from '../context/AuthContext';
 
+import HardwareQrScanner from
+  '../components/hardware/HardwareQrScanner';
+
 import {
   technicianAPI,
 } from '../services/api';
@@ -94,6 +97,8 @@ export default function TechnicianDashboard() {
   const [plants, setPlants] = useState([]);
 
   const [deviceUid, setDeviceUid] = useState('');
+
+  const [scannerOpen, setScannerOpen] = useState(false);
 
   const [hardware, setHardware] = useState(null);
 
@@ -249,11 +254,17 @@ export default function TechnicianDashboard() {
   // HARDWARE LOOKUP
   // =======================================================
 
-  const lookupHardware = async () => {
+  const lookupHardware = async (scannedUid) => {
 
     if (lookingUp || assigning) return;
 
-    const uid = normalizeUid(deviceUid);
+    const uid = normalizeUid(
+      typeof scannedUid === 'string'
+        ? scannedUid
+        : deviceUid
+    );
+
+    setDeviceUid(uid);
 
     setError('');
     setHardware(null);
@@ -830,10 +841,23 @@ export default function TechnicianDashboard() {
                   color="text.secondary"
                 >
 
-                  Enter the permanent hardware UID
-                  printed on the SWARM device label.
+                  Scan the permanent QR label attached to
+                  the SWARM hardware, or enter its UID manually.
 
                 </Typography>
+
+                <Button
+                  fullWidth
+                  size="large"
+                  variant="outlined"
+                  startIcon={<QrCode2 />}
+                  disabled={lookingUp || assigning}
+                  onClick={() => setScannerOpen(true)}
+                >
+                  Scan Hardware QR Code
+                </Button>
+
+                <Divider>OR ENTER UID MANUALLY</Divider>
 
                 <Stack
                   direction={{ xs: 'column', sm: 'row' }}
@@ -1312,6 +1336,17 @@ export default function TechnicianDashboard() {
         </Stack>
 
       )}
+
+      {/* HARDWARE QR SCANNER */}
+
+      <HardwareQrScanner
+        open={scannerOpen}
+        onClose={() => setScannerOpen(false)}
+        onScan={(uid) => {
+          setScannerOpen(false);
+          lookupHardware(uid);
+        }}
+      />
 
       {/* CONFIRMATION DIALOG */}
 
