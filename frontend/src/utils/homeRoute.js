@@ -1,6 +1,12 @@
 // PURPOSE: Frontend helper used by SWARM pages (homeRoute).
-const APP_ORIGIN = import.meta.env.VITE_APP_ORIGIN || 'https://app.swarm.co.in';
-const CONTROL_ORIGIN = import.meta.env.VITE_CONTROL_CENTER_ORIGIN || 'https://control.swarm.co.in';
+
+const APP_ORIGIN =
+  import.meta.env.VITE_APP_ORIGIN ||
+  'https://app.swarm.co.in';
+
+const CONTROL_ORIGIN =
+  import.meta.env.VITE_CONTROL_CENTER_ORIGIN ||
+  'https://control.swarm.co.in';
 
 export function isLocalHost() {
   const host = window.location.hostname.toLowerCase();
@@ -8,9 +14,16 @@ export function isLocalHost() {
 }
 
 export function isControlCenterHost() {
-  if (import.meta.env.VITE_CONTROL_CENTER === 'true') return true;
+  if (import.meta.env.VITE_CONTROL_CENTER === 'true') {
+    return true;
+  }
+
   const host = window.location.hostname.toLowerCase();
-  return host === 'control.swarm.co.in' || host.startsWith('control.');
+
+  return (
+    host === 'control.swarm.co.in' ||
+    host.startsWith('control.')
+  );
 }
 
 export function getAppOrigin() {
@@ -23,12 +36,39 @@ export function getControlCenterOrigin() {
   return CONTROL_ORIGIN;
 }
 
-/** Control Center is role-based. Do not require control.swarm.co.in (that DNS record is not live). */
+// Control Center remains role-based.
+
 export function shouldShowControlCenter(user) {
-  return Boolean(user && user.role === 'CONTROL_CENTER_ADMIN');
+  return Boolean(
+    user && user.role === 'CONTROL_CENTER_ADMIN'
+  );
 }
 
-export function getHomeRoute(role) {
-  if (role === 'CONTROL_CENTER_ADMIN') return '/overview';
-  return '/dashboard';
+// Technician application is also role-based.
+
+export function shouldShowTechnician(user) {
+  return Boolean(
+    user && user.role === 'TECHNICIAN'
+  );
 }
+
+// Resolve the landing page based on authenticated role.
+
+export function getHomeRoute(role) {
+
+  switch (role) {
+
+    case 'CONTROL_CENTER_ADMIN':
+      return '/overview';
+
+    case 'TECHNICIAN':
+      return '/technician';
+
+    case 'SUPER_ADMIN':
+    case 'PLANT_ADMIN':
+    case 'OPERATOR':
+    default:
+      return '/dashboard';
+  }
+}
+
