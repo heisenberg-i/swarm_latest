@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PURPOSE: SWARM project file: ic_launcher_background.xml -->
+<resources>
+    <color name="ic_launcher_background">#FFFFFF</color>
+</resources>

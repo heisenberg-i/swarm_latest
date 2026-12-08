@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!-- PURPOSE: SWARM project file: strings.xml -->
+<resources>
+    <string name="app_name">SWARM</string>
+    <string name="title_activity_main">SWARM</string>
+    <string name="package_name">com.nanofarm.swarm</string>
+    <string name="custom_url_scheme">com.nanofarm.swarm</string>
+</resources>

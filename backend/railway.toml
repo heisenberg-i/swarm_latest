@@ -1,0 +1,13 @@
+# PURPOSE: SWARM project file: railway.toml
+[build]
+builder = "DOCKERFILE"
+dockerfilePath = "Dockerfile"
+
+[deploy]
+healthcheckPath = "/api/health"
+healthcheckTimeout = 600
+restartPolicyType = "ON_FAILURE"
+
+[deploy.limitOverride.containers]
+memoryBytes = 402653184
+cpu = 0.5
